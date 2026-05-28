@@ -26,6 +26,7 @@ export default function TemplateStudio({
   const [statusText, setStatusText] = useState('');
   const [editPrompt, setEditPrompt] = useState('');
   const abortRef = useRef(null);
+  const genBufferRef = useRef('');
 
   const selected = variants.find((v) => v.id === selectedId) ?? null;
 
@@ -57,6 +58,11 @@ export default function TemplateStudio({
           num_predict: 12000,
           num_ctx: 16384,
           temperature: 0.35,
+        },
+        stream: true,
+        onChunk: (full) => {
+          genBufferRef.current = full;
+          setStatusText(`Receiving… ${full.length} chars`);
         },
       });
 
@@ -98,6 +104,11 @@ export default function TemplateStudio({
         settings,
         signal: abortRef.current.signal,
         options: { num_predict: 6000, temperature: 0.3 },
+        stream: true,
+        onChunk: (full) => {
+          setStatusText(`Receiving edit… ${full.length} chars`);
+          setVariants((prev) => prev.map((v) => (v.id === selectedId ? { ...v, html: full } : v)));
+        },
       });
 
       const match = updated.match(/<!DOCTYPE\s+html[\s\S]*?<\/html>/i) ||

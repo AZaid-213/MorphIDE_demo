@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { getLanguage } from '../utils/files';
+import SandpackPreview from './SandpackPreview';
 
 export default function EditorWorkspace({
   projectName,
@@ -52,6 +53,7 @@ export default function EditorWorkspace({
   const savedLabel = lastAutoSave
     ? `Auto-saved ${new Date(lastAutoSave).toLocaleTimeString()}`
     : '';
+  const [showPreview, setShowPreview] = useState(false);
 
   return (
     <div className="editor-workspace">
@@ -201,8 +203,14 @@ export default function EditorWorkspace({
           <button type="button" className="status-save secondary" onClick={onSaveAll}>
             Export all
           </button>
+          <button type="button" className="status-save" onClick={() => setShowPreview(true)}>
+            Preview
+          </button>
         </div>
       </section>
     </div>
+    {showPreview ? (
+      <SandpackPreview files={files} onClose={() => setShowPreview(false)} />
+    ) : null}
   );
 }
